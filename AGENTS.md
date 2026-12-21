@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Clinic contact data (WhatsApp number, address, hours, CRO) and the WhatsApp message builders live only in `src/lib/site.ts`; components read from it. Why: one place to swap placeholder data for real data.
+- Section-level page pieces go in `src/components/site/`; colors, fonts and motion utilities (`reveal`, `rise-in`, `arch`) are tokens in `src/styles.css`. Why: keeps the brand consistent across sections.
