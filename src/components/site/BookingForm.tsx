@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,9 @@ import { bookingMessage, periods, treatments, whatsappLink } from "@/lib/site";
 
 const fieldClass = "h-13 rounded-2xl border-0 bg-card px-4 text-base text-card-foreground shadow-none";
 
-export function BookingForm() {
+export function BookingForm({ variant = "default" }: { variant?: "default" | "hero" }) {
+  const id = useId();
+  const compact = variant === "hero";
   const [nome, setNome] = useState("");
   const [servico, setServico] = useState<string>(treatments[0]);
   const [periodo, setPeriodo] = useState<string>(periods[0]);
@@ -29,30 +31,34 @@ export function BookingForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-5 rounded-[2rem] bg-deep-foreground/10 p-6 ring-1 ring-deep-foreground/15 sm:p-8"
+      aria-label={compact ? "Agendamento na abertura" : "Agendamento de consulta"}
+      className={compact
+        ? "grid gap-4 text-card-foreground"
+        : "grid gap-5 rounded-[2rem] bg-deep-foreground/10 p-6 ring-1 ring-deep-foreground/15 sm:p-8"}
     >
       <div className="grid gap-2">
-        <Label htmlFor="nome" className="text-base font-bold">
+        <Label htmlFor={`${id}-nome`} className="text-base font-bold">
           Seu nome
         </Label>
         <Input
-          id="nome"
+          id={`${id}-nome`}
           name="nome"
           required
           autoComplete="name"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
-          className={fieldClass}
+          className={compact ? `${fieldClass} border border-border bg-background/90` : fieldClass}
+          placeholder={compact ? "Como podemos chamar você?" : undefined}
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className={compact ? "grid gap-4" : "grid gap-5 sm:grid-cols-2"}>
         <div className="grid gap-2">
-          <Label htmlFor="servico" className="text-base font-bold">
+          <Label htmlFor={`${id}-servico`} className="text-base font-bold">
             Tratamento
           </Label>
           <Select value={servico} onValueChange={setServico}>
-            <SelectTrigger id="servico" className={fieldClass}>
+            <SelectTrigger id={`${id}-servico`} className={compact ? `${fieldClass} border border-border bg-background/90` : fieldClass}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -65,11 +71,11 @@ export function BookingForm() {
           </Select>
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="periodo" className="text-base font-bold">
+          <Label htmlFor={`${id}-periodo`} className="text-base font-bold">
             Período
           </Label>
           <Select value={periodo} onValueChange={setPeriodo}>
-            <SelectTrigger id="periodo" className={fieldClass}>
+            <SelectTrigger id={`${id}-periodo`} className={compact ? `${fieldClass} border border-border bg-background/90` : fieldClass}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -83,11 +89,11 @@ export function BookingForm() {
         </div>
       </div>
 
-      <Button type="submit" variant="sand" size="xl" className="mt-1">
+      <Button type="submit" variant={compact ? "pill" : "sand"} size="xl" className="mt-1 w-full px-4">
         <MessageCircle aria-hidden="true" />
         Continuar no WhatsApp
       </Button>
-      <p className="text-center text-sm text-deep-foreground/75">
+      <p className={compact ? "text-center text-xs leading-relaxed text-muted-foreground" : "text-center text-sm text-deep-foreground/75"}>
         Você será levado ao WhatsApp com a mensagem pronta para enviar.
       </p>
     </form>
